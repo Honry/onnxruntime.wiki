@@ -46,7 +46,7 @@ set `CHROME_BIN` ENV:
 > C:\code\onnxruntime\js\web>`set CHROME_BIN=<path-to-chrome-canary>`  
 
 WebNN GPU backend requires additional Chromium flag `WebMachineLearningNeuralNetwork`, add it to `js/web/script/test-runner-cli.ts`:
-```
+```js
        if (webnn) {
          chromiumFlags.push('--enable-experimental-web-platform-features');
 +        chromiumFlags.push('--enable-features=WebMachineLearningNeuralNetwork');
@@ -58,16 +58,66 @@ WebNN GPU backend requires additional Chromium flag `WebMachineLearningNeuralNet
 >C:\code\onnxruntime\js\web>`npm test -- model <path-to-ort-model-test-folder> -b=webnn --wasm-number-threads=1 --debug`  
 >e.g. `npm run test -- suite1 -b=webnn --wasm-number-threads 1 --debug --webnn-device-type gpu`
 
-## How to consume
+## Usage
 Make sure the files mentioned above are put in dist folder.
 
 - Consume from <script> tag:
 
-```<script src="./dist/ort.all.min.js"></script>```  
+```js
+<script src="./dist/ort.all.min.js"></script>
+```  
 or  
-```<script src="./dist/ort.all.js"></script>```
+```js
+<script src="./dist/ort.all.js"></script>
+```
 
 
 - Consume from package:
 
-```import {Tensor, InferenceSession} from "onnxruntime-web/experimental";```
+```js
+import {Tensor, InferenceSession} from "onnxruntime-web/experimental";
+```
+- Set ORT Web ENV:
+```js
+ort.env.wasm.numThreads = 4; // only available when build Wasm with SIMD + multi-threads, and the server allows SharedArrayBuffer
+ort.env.wasm.simd = true; // must set to true as we only build Wasm with SIMD
+ort.env.wasm.proxy = false; // true for running behind Worker, WebNN doesn't support as its async API is not exposed in Worker
+ort.env.logLevel = 'warning'; // set the severity level for logging. 'verbose' | 'info' | 'warning' | 'error' | 'fatal'
+ort.env.debug = false;  // true for build Wasm with Debug
+```
+
+- Create ORT inference session:
+
+```js
+const options = {
+  executionProviders: [
+    {
+      name: 'webnn',
+      deviceType: 'cpu', // 'cpu' or 'gpu'
+      powerPreference: "default",
+      numThreads: 1, // allows using multi-threads for for WebNN deviceType 'cpu'
+    },
+  ],
+}
+const session = await ort.InferenceSession.create(modelPath, options);
+```
+
+- Run ORT inference session:
+```js
+// prepare inputs
+const dataA = new Float32Array(12).fill(1);
+const dataB = new Float32Array(12).fill(2);
+const tensorA = new ort.Tensor('float32', dataA, [3, 4]);
+const tensorB = new ort.Tensor('float32', dataB, [4, 3]);
+
+// prepare feeds. use model input names as keys.
+const feeds = {
+    a: new Tensor('float32', dataA, [3, 4]),
+    b: new Tensor('float32', dataB, [4, 3])
+};
+
+// feed inputs and run
+const results = await session.run(feeds);
+```
+
+Check more examples of API usage from https://github.com/microsoft/onnxruntime-inference-examples/tree/main/js.
