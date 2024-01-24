@@ -8,11 +8,16 @@ Following https://onnxruntime.ai/docs/build/web.html#prerequisites to install al
 WebNN EP depends on JSEP, in order to take the advantage of its `jsepWrapAsync` and `runAsync` implementation in [`js_internal_api.js`](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/wasm/js_internal_api.js) for enabling the WebNN async API usage in WebNN EP.
 
 1. Use the following command line to build wasm with SIMD support:
-> C:\code\onnxruntime>`.\build.bat --config Release --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_api_exception_catching --disable_rtti --skip_tests`
+- Build Release:
+> C:\code\onnxruntime>.\build.bat --config Release --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_api_exception_catching --disable_rtti --skip_tests
+- Build Debug (optional for debug purpose):
+> C:\code\onnxruntime>.\build.bat --config Debug --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_debug_info --skip_tests  
 
 Or you can build wasm with SIMD + multi-thread support:
+- Build Release:
 > C:\code\onnxruntime>`.\build.bat --config Release --build_wasm --enable_wasm_simd --enable_wasm_threads --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_api_exception_catching --disable_rtti --skip_tests`
-
+- Build Debug (optional for debug purpose):
+> C:\code\onnxruntime>.\build.bat --config Debug --build_wasm --enable_wasm_simd --enable_wasm_threads --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_debug_info --skip_tests
 
 2. Prepare `js/web`:
 >C:\code\onnxruntime>`cd js`  
@@ -24,12 +29,20 @@ C:\code\onnxruntime\js\web>`npm ci`
 C:\code\onnxruntime\js\web>`npm run pull:wasm`  
 
 If you build with SIMD support:
+- For Release:
 >C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd.js .\lib\wasm\binding\ort-wasm-simd.jsep.js`  
 C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd.wasm .\dist\ort-wasm-simd.jsep.wasm`  
+- For Debug:
+>C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd.js .\lib\wasm\binding\ort-wasm-simd.jsep.js`  
+C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd.wasm .\dist\ort-wasm-simd.jsep.wasm`
 
 If you build with SIMD + multi-thread support:
+- For Release:
 >C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd-threaded.js .\lib\wasm\binding\ort-wasm-simd-threaded.jsep.js`  
 C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd-threaded.wasm .\dist\ort-wasm-simd-threaded.jsep.wasm`  
+- For Debug:
+>C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd-threaded.js .\lib\wasm\binding\ort-wasm-simd-threaded.jsep.js`  
+C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd-threaded.wasm .\dist\ort-wasm-simd-threaded.jsep.wasm`  
 
 3. Build Web artifacts: 
 >C:\code\onnxruntime\js\web>`npm run build`
@@ -99,6 +112,13 @@ const options = {
     },
   ],
 }
+// Free dimension override. Only need for the model with dynamic input shape.
+options.freeDimensionOverrides = {
+  batch_size: 1, // "batch_size", a example of dynamic dimension name in the input shape
+};
+// Check https://github.com/microsoft/onnxruntime/blob/main/js/common/lib/inference-session.ts#L47 for more options.
+
+// Create inference session.
 const session = await ort.InferenceSession.create(modelPath, options);
 ```
 
@@ -112,8 +132,8 @@ const tensorB = new ort.Tensor('float32', dataB, [4, 3]);
 
 // prepare feeds. use model input names as keys.
 const feeds = {
-    a: new Tensor('float32', dataA, [3, 4]),
-    b: new Tensor('float32', dataB, [4, 3])
+  a: new Tensor('float32', dataA, [3, 4]),
+  b: new Tensor('float32', dataB, [4, 3])
 };
 
 // feed inputs and run
