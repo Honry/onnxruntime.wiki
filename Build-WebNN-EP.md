@@ -84,11 +84,10 @@ or
 <script src="./dist/ort.all.js"></script>
 ```
 
-
 - Consume from package:
 
 ```js
-import {Tensor, InferenceSession} from "onnxruntime-web/experimental";
+import {Env, Tensor, InferenceSession} from "onnxruntime-web/experimental";
 ```
 - Set ORT Web ENV:
 ```js
