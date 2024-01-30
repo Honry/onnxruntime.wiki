@@ -115,6 +115,7 @@ const options = {
 options.freeDimensionOverrides = {
   batch_size: 1, // "batch_size", a example of dynamic dimension name in the input shape
 };
+options.logSeverityLevel = 0; // 0: kVERBOSE|1: kINFO|2: kWARNING|3: kERROR|4: kFATAL
 // Check https://github.com/microsoft/onnxruntime/blob/main/js/common/lib/inference-session.ts#L47 for more options.
 
 // Create inference session.
