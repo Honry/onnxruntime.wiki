@@ -89,6 +89,18 @@ or
 ```js
 import {Env, Tensor, InferenceSession} from "onnxruntime-web/experimental";
 ```
+
+- Use released version:
+
+WebNN EP has been released in onnxruntime-web dev channel started from [1.18.0-dev.20240126](https://www.npmjs.com/package/onnxruntime-web/v/1.18.0-dev.20240126-fc44f96ad5), you can either use this version or a newer one.
+```js
+<script src="https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0-dev.20240126-fc44f96ad5/ort.all.min.js" integrity="sha512-YZnoZqAi/xvZBkTDkyLGRAcNST4wpq/vtIJ+0NCvC8j0qJ9WyVWNfqSLe6co1VOoKfX+zc415jLZaCQuVu/QqA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+```
+or
+```
+npm i onnxruntime-web@1.18.0-dev.20240126-fc44f96ad5
+```
+
 - Set ORT Web ENV:
 ```js
 ort.env.wasm.numThreads = 4; // only available when build Wasm with SIMD + multi-threads, and the server allows SharedArrayBuffer
