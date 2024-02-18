@@ -6,7 +6,7 @@ operators and the supported opset domain/versions in **WebNN EP** by ONNX Runtim
 
 (**Note**: ONNX Runtime only *guarantees* support for models stamped with opset version 7 or above for opset domain 'ai.onnx'.)
 
-[WebNN API](https://webmachinelearning.github.io/webnn) provides two device types `cpu` and `gpu` to leverage different on-device accelerators. WebNN API implementation in Chromium uses XNNPack backend for `cpu` device type and DirectML backend for `gpu` device type. The op support status behind these two backends is inconsistent since XNNPack backend currently supports limit op scope.
+[WebNN API](https://webmachinelearning.github.io/webnn) provides two device types `cpu` and `gpu` to leverage different on-device accelerators. WebNN API implementation in Chromium uses XNNPack backend for `cpu` device type and DirectML backend for `gpu` device type. The op support status behind these two backends is inconsistent since XNNPack backend currently supports limited op scope.
 
 
 | Operator | Opset | WebNN API | WebNN CPU | WebNN GPU | Comments |
@@ -51,11 +51,11 @@ operators and the supported opset domain/versions in **WebNN EP** by ONNX Runtim
 | Less | ai.onnx(7-8, 9-12, 13+) | lesser | ✗ | ✓ | |
 | LessOrEqual | ai.onnx(12-15, 16+) | lesserOrEqual | ✗ | ✓ | |
 | Log | ai.onnx(7-12, 13+) | log | ✗ | ✓ | |
-| LpPool | ai.onnx(7-10, 11-17, 18+) | l2Pool2d | ✗ | ✓ | Only supports 4-D input, 2-D kernel_shape, 'p' value is 2 |
+| LpPool | ai.onnx(7-10, 11-17, 18+) | l2Pool2d | ✗ | ✓ | Only supports 4-D input, 2-D 'kernel_shape', 'p' value is 2 |
 | MatMul | ai.onnx(7-8, 9-12, 13+) | matmul | ✗ | ✓ | |
 | MatMulInteger | ai.onnx(10+) | matmulInteger | ✗ | ✓ | |
 | Max | ai.onnx(7, 8-11, 12, 13+) | max | ✓ | ✓ | |
-| MaxPool | ai.onnx(7, 8-9, 10, 11, 12+) | maxPool2d | ✓ | ✓ | Only supports 4-D input, 2-D 'kernel_shape', storage_order != 1, one output                     |
+| MaxPool | ai.onnx(7, 8-9, 10, 11, 12+) | maxPool2d | ✓ | ✓ | Only supports 4-D input, 2-D 'kernel_shape', 'storage_order' != 1, one output                     |
 | Min | ai.onnx(7, 8-11, 12, 13+) | min | ✓ | ✓ | |
 | Mul | ai.onnx(7-12, 13, 14+) | mul | ✓ | ✓ | |
 | Neg | ai.onnx(7-12, 13+) | neg | ✓ | ✓ | |
