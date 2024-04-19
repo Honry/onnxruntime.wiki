@@ -105,7 +105,7 @@ npm i onnxruntime-web@1.18.0-dev.20240126-fc44f96ad5
 ```js
 ort.env.wasm.numThreads = 4; // only available when build Wasm with SIMD + multi-threads, and the server allows SharedArrayBuffer
 ort.env.wasm.simd = true; // must set to true as we only build Wasm with SIMD
-ort.env.wasm.proxy = false; // true for running behind Worker, WebNN doesn't support as its async API is not exposed in Worker
+ort.env.wasm.proxy = false; // true for running behind Worker
 ort.env.logLevel = 'warning'; // set the severity level for logging. 'verbose' | 'info' | 'warning' | 'error' | 'fatal'
 ort.env.debug = false;  // true for build Wasm with Debug
 ```
