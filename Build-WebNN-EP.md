@@ -117,7 +117,7 @@ const options = {
   executionProviders: [
     {
       name: 'webnn',
-      deviceType: 'cpu', // 'cpu' or 'gpu'
+      deviceType: 'cpu', // 'cpu', 'gpu' or 'npu'
       powerPreference: "default",
       numThreads: 1, // allows using multi-threads for for WebNN deviceType 'cpu'
     },
