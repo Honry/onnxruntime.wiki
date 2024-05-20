@@ -9,15 +9,15 @@ WebNN EP depends on JSEP, in order to take the advantage of its `jsepWrapAsync` 
 
 1. Use the following command line to build wasm with SIMD support:
 - Build Release:
-> C:\code\onnxruntime>.\build.bat --config Release --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_api_exception_catching --disable_rtti --skip_tests
+> C:\code\onnxruntime>`.\build.bat --config Release --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --skip_tests`
 - Build Debug (optional for debug purpose):
-> C:\code\onnxruntime>.\build.bat --config Debug --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_debug_info --skip_tests  
+> C:\code\onnxruntime>`.\build.bat --config Debug --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_debug_info --skip_tests`
 
 Or you can build wasm with SIMD + multi-thread support:
 - Build Release:
-> C:\code\onnxruntime>`.\build.bat --config Release --build_wasm --enable_wasm_simd --enable_wasm_threads --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_api_exception_catching --disable_rtti --skip_tests`
+> C:\code\onnxruntime>`.\build.bat --config Release --build_wasm --enable_wasm_simd --enable_wasm_threads --use_jsep --use_webnn --target onnxruntime_webassembly --skip_tests`
 - Build Debug (optional for debug purpose):
-> C:\code\onnxruntime>.\build.bat --config Debug --build_wasm --enable_wasm_simd --enable_wasm_threads --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_debug_info --skip_tests
+> C:\code\onnxruntime>`.\build.bat --config Debug --build_wasm --enable_wasm_simd --enable_wasm_threads --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_debug_info --skip_tests`
 
 2. Prepare `js/web`:
 >C:\code\onnxruntime>`cd js`  
@@ -58,18 +58,10 @@ This generates the final JavaScript bundle files to use. They are under folder `
 set `CHROME_BIN` ENV:  
 > C:\code\onnxruntime\js\web>`set CHROME_BIN=<path-to-chrome-canary>`  
 
-WebNN GPU backend requires additional Chromium flag `WebMachineLearningNeuralNetwork`, add it to `js/web/script/test-runner-cli.ts`:
-```js
-       if (webnn) {
-         chromiumFlags.push('--enable-experimental-web-platform-features');
-+        chromiumFlags.push('--enable-features=WebMachineLearningNeuralNetwork');
-       }
-
-```
->C:\code\onnxruntime\js\web>`npm ci`  
->C:\code\onnxruntime\js\web>`npm run build`  
+- Run test:
 >C:\code\onnxruntime\js\web>`npm test -- model <path-to-ort-model-test-folder> -b=webnn --wasm-number-threads=1 --debug`  
 >e.g. `npm run test -- suite1 -b=webnn --wasm-number-threads 1 --debug --webnn-device-type gpu`
+
 
 ## Usage
 Make sure the files mentioned above are put in dist folder.
@@ -97,7 +89,7 @@ WebNN EP has been released in onnxruntime-web dev channel started from [1.18.0-d
 <script src="https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0-dev.20240126-fc44f96ad5/ort.all.min.js" integrity="sha512-YZnoZqAi/xvZBkTDkyLGRAcNST4wpq/vtIJ+0NCvC8j0qJ9WyVWNfqSLe6co1VOoKfX+zc415jLZaCQuVu/QqA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 ```
 or
-```
+```shell
 npm i onnxruntime-web@1.18.0-dev.20240126-fc44f96ad5
 ```
 
@@ -128,7 +120,7 @@ options.freeDimensionOverrides = {
   batch_size: 1, // "batch_size", a example of dynamic dimension name in the input shape
 };
 options.logSeverityLevel = 0; // 0: kVERBOSE|1: kINFO|2: kWARNING|3: kERROR|4: kFATAL
-// Check https://github.com/microsoft/onnxruntime/blob/main/js/common/lib/inference-session.ts#L47 for more options.
+// Check https://github.com/microsoft/onnxruntime/blob/main/js/common/lib/inference-session.ts for more options.
 
 // Create inference session.
 const session = await ort.InferenceSession.create(modelPath, options);
