@@ -4,16 +4,12 @@ WebNN EP is built base on [ONNX Runtime for Web](https://onnxruntime.ai/docs/bui
 
 Following https://onnxruntime.ai/docs/build/web.html#prerequisites to install all prerequisites.
 
+Use node version >= 20.0.0.
+
 ## Build
-WebNN EP depends on JSEP, in order to take the advantage of its `jsepWrapAsync` and `runAsync` implementation in [`js_internal_api.js`](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/wasm/js_internal_api.js) for enabling the WebNN async API usage in WebNN EP.
+WebNN EP depends on JSEP, in order to take the advantage of its `jsepWrapAsync` and `runAsync` implementation in [`pre-jsep.js`](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/wasm/pre-jsep.js) for enabling the WebNN async API usage in WebNN EP.
 
-1. Use the following command line to build wasm with SIMD support:
-- Build Release:
-> C:\code\onnxruntime>`.\build.bat --config Release --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --skip_tests`
-- Build Debug (optional for debug purpose):
-> C:\code\onnxruntime>`.\build.bat --config Debug --build_wasm --enable_wasm_simd --use_jsep --use_webnn --target onnxruntime_webassembly --enable_wasm_debug_info --skip_tests`
-
-Or you can build wasm with SIMD + multi-thread support:
+1. Use the following command line to build wasm with SIMD + multi-thread support:
 - Build Release:
 > C:\code\onnxruntime>`.\build.bat --config Release --build_wasm --enable_wasm_simd --enable_wasm_threads --use_jsep --use_webnn --target onnxruntime_webassembly --skip_tests`
 - Build Debug (optional for debug purpose):
@@ -28,21 +24,12 @@ C:\code\onnxruntime\js\common>`cd ..\web`
 C:\code\onnxruntime\js\web>`npm ci`  
 C:\code\onnxruntime\js\web>`npm run pull:wasm`  
 
-If you build with SIMD support:
 - For Release:
->C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd.js .\lib\wasm\binding\ort-wasm-simd.jsep.js`  
-C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd.wasm .\dist\ort-wasm-simd.jsep.wasm`  
+>C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd-threaded.jsep.mjs .\dist\`
+C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd-threaded.jsep.wasm .\dist\`  
 - For Debug:
->C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd.js .\lib\wasm\binding\ort-wasm-simd.jsep.js`  
-C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd.wasm .\dist\ort-wasm-simd.jsep.wasm`
-
-If you build with SIMD + multi-thread support:
-- For Release:
->C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd-threaded.js .\lib\wasm\binding\ort-wasm-simd-threaded.jsep.js`  
-C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Release\ort-wasm-simd-threaded.wasm .\dist\ort-wasm-simd-threaded.jsep.wasm`  
-- For Debug:
->C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd-threaded.js .\lib\wasm\binding\ort-wasm-simd-threaded.jsep.js`  
-C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd-threaded.wasm .\dist\ort-wasm-simd-threaded.jsep.wasm`  
+>C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd-threaded.jsep.mjs .\dist\`
+C:\code\onnxruntime\js\web>`copy /Y ..\..\build\Windows\Debug\ort-wasm-simd-threaded.jsep.wasm .\dist\`
 
 3. Build Web artifacts: 
 >C:\code\onnxruntime\js\web>`npm run build`
@@ -66,20 +53,37 @@ set `CHROME_BIN` ENV:
 ## Usage
 Make sure the files mentioned above are put in dist folder.
 
-- Consume from <script> tag:
+- Import from HTML's `<script>` tag:
 
-```js
+```html
 <script src="./dist/ort.all.min.js"></script>
 ```  
 or  
-```js
+```html
 <script src="./dist/ort.all.js"></script>
 ```
 
-- Consume from package:
+- Import from source code inside `<script type="module">` tag (ESM):
+```html
+<script type="module">
+  import * as ort from "ort.all.min.mjs";
+</script>
+```
+or
+```html
+<script type="module">
+  import * as ort from "ort.all.mjs";
+</script>
+```
 
+- Import in a CommonJS project (CJS format, resolve from package.json "exports" field):
 ```js
-import {Env, Tensor, InferenceSession} from "onnxruntime-web/experimental";
+const ort = require('onnxruntime-web/all');
+```
+
+- Import in an ESM project (ESM format, resolve from package.json "exports" field):
+```js
+import * as ort from 'onnxruntime-web/all';
 ```
 
 - Use released version:
@@ -95,9 +99,8 @@ npm i onnxruntime-web@1.18.0-dev.20240126-fc44f96ad5
 
 - Set ORT Web ENV:
 ```js
-ort.env.wasm.numThreads = 4; // only available when build Wasm with SIMD + multi-threads, and the server allows SharedArrayBuffer
-ort.env.wasm.simd = true; // must set to true as we only build Wasm with SIMD
-ort.env.wasm.proxy = false; // true for running behind Worker
+ort.env.wasm.numThreads = 4; // only available when the server allows SharedArrayBuffer
+ort.env.wasm.proxy = false; // true for running behind Web Worker
 ort.env.logLevel = 'warning'; // set the severity level for logging. 'verbose' | 'info' | 'warning' | 'error' | 'fatal'
 ort.env.debug = false;  // true for build Wasm with Debug
 ```
